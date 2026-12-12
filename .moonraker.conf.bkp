@@ -26,7 +26,9 @@ cors_domains =
 
 [update_manager]
 channel = dev
-refresh_interval = 168
+refresh_interval = 24
+enable_auto_refresh = True
+refresh_window = 1-0
 
 [update_manager mainsail-config]
 type = git_repo
@@ -57,19 +59,6 @@ requirements = requirements.txt
 system_dependencies = system-dependencies.json
 primary_branch = main
 managed_services = klipper
-
-[update_manager happy-hare]
-type = git_repo
-path = ~/Happy-Hare
-origin = https://github.com/moggieuk/Happy-Hare.git
-primary_branch = main
-install_script = install.sh
-managed_services = klipper
-
-[mmu_server]
-enable_file_preprocessor = True
-enable_toolchange_next_pos = True
-update_spoolman_location = False
 
 [update_manager led_effect]
 type = git_repo
@@ -131,4 +120,25 @@ type = web
 channel = stable
 repo = fluidd-core/fluidd
 path = ~/fluidd
+
+[update_manager klipper_tmc_autotune]
+type = git_repo
+channel = dev
+path = ~/klipper_tmc_autotune
+origin = https://github.com/andrewmcgr/klipper_tmc_autotune.git
+managed_services = klipper
+primary_branch = main
+install_script = install.sh
+
+[update_manager happy-hare]
+type = git_repo
+path = /home/rpi/Happy-Hare
+origin = https://github.com/moggieuk/Happy-Hare.git
+primary_branch = v3
+managed_services = klipper
+
+[mmu_server]
+enable_file_preprocessor = True
+enable_toolchange_next_pos = True
+update_spoolman_location = True
 
