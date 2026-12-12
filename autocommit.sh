@@ -44,6 +44,17 @@ db_file=~/printer_data/database/moonraker-sql.db
 #####################################################################
 ################ !!! DO NOT EDIT BELOW THIS LINE !!! ################
 #####################################################################
+# Newer Mainsail/Fluidd releases ship release_info.json instead of .version
+web_version(){
+  if [ -f "$1/release_info.json" ]; then
+    python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[\"version\"])" "$1/release_info.json"
+  elif [ -f "$1/.version" ]; then
+    head -n 1 "$1/.version"
+  else
+    echo "unknown"
+  fi
+}
+
 grab_version(){
   if [ ! -z "$klipper_folder" ]; then
     klipper_commit=$(git -C $klipper_folder describe --always --tags --long | awk '{gsub(/^ +| +$/,"")} {print $0}')
@@ -54,11 +65,11 @@ grab_version(){
     m2="Moonraker version: $moonraker_commit"
   fi
   if [ ! -z "$mainsail_folder" ]; then
-    mainsail_ver=$(head -n 1 $mainsail_folder/.version)
+    mainsail_ver=$(web_version $mainsail_folder)
     m3="Mainsail version: $mainsail_ver"
   fi
   if [ ! -z "$fluidd_folder" ]; then
-    fluidd_ver=$(head -n 1 $fluidd_folder/.version)
+    fluidd_ver=$(web_version $fluidd_folder)
     m4="Fluidd version: $fluidd_ver"
   fi
 }
