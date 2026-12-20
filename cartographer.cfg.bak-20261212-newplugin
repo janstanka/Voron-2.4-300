@@ -1,0 +1,59 @@
+# Cartographer V3 (CAN pres U2C), plugin cartographer-klipper ([scanner])
+# 2026-12-12: nahrazuje TAP (tap_probe.cfg je vypnuty)
+
+[mcu scanner]
+canbus_uuid: db8d23b19d75
+
+[scanner]
+mcu: scanner
+#   Offsety od stredu civky ke spicce trysky
+x_offset: 0
+y_offset: 22
+backlash_comp: 0.01142   #0.015
+sensor: cartographer
+sensor_alt: carto
+mesh_runs: 2
+
+[temperature_sensor Cartographer_MCU]
+sensor_type: temperature_mcu
+sensor_mcu: scanner
+min_temp: 0
+max_temp: 105
+
+[bed_mesh]
+zero_reference_position: 150, 150
+speed: 200
+horizontal_move_z: 5
+# souradnice sondy: Y min >= y_offset (22), tryska max Y = 300-22
+mesh_min: 30, 30
+mesh_max: 270, 270
+probe_count: 30, 30
+algorithm: bicubic
+adaptive_margin: 5
+
+# presunuto z tap_probe.cfg (safe_z_home nelze kombinovat s homing_override / sensorless)
+[homing_override]
+axes: xyz
+gcode:
+  {% set home_all = 'X' not in params and 'Y' not in params and 'Z' not in params %}
+
+  {% if home_all or 'X' in params %}
+    _HOME_X
+  {% endif %}
+
+  {% if home_all or 'Y' in params %}
+    _HOME_Y
+  {% endif %}
+
+  {% if home_all or 'Z' in params %}
+    # mesh vypnout pred prejezdem (jinak Z korekce na nenahomovane ose), po homingu vratit
+    {% set mesh = printer.bed_mesh.profile_name %}
+    BED_MESH_CLEAR
+    G4 P100
+    G1 X150 Y150 F36000
+    G28 Z
+    G1 Z10
+    {% if mesh %}
+      BED_MESH_PROFILE LOAD={mesh}
+    {% endif %}
+  {% endif %}
